@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hassan Karim — Full-Stack Developer Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #050810;
+    --surface:   #080c14;
+    --card:      #0d1220;
+    --border:    #1a2235;
+    --border2:   #202d42;
+    --accent:    #3b82f6;
+    --accent2:   #60a5fa;
+    --green:     #22c55e;
+    --yellow:    #f59e0b;
+    --purple:    #a78bfa;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --muted2:    #94a3b8;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #050810;
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── GLOBAL BG CANVAS ── */
+  #bgCanvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── AURORA LAYERS ── */
+  .aurora {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora-band {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); mix-blend-mode: screen; opacity: 0;
+    animation: auroraDrift 14s ease-in-out infinite;
+  }
+  .aurora-band:nth-child(1) {
+    width: 900px; height: 400px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.18) 0%, transparent 70%);
+    top: -10%; left: -10%;
+    animation-delay: 0s; animation-duration: 16s;
+  }
+  .aurora-band:nth-child(2) {
+    width: 700px; height: 350px;
+    background: radial-gradient(ellipse, rgba(139,92,246,0.14) 0%, transparent 70%);
+    top: 5%; right: -5%;
+    animation-delay: -5s; animation-duration: 18s;
+  }
+  .aurora-band:nth-child(3) {
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(34,197,94,0.07) 0%, transparent 70%);
+    top: 40%; left: 30%;
+    animation-delay: -9s; animation-duration: 22s;
+  }
+  .aurora-band:nth-child(4) {
+    width: 500px; height: 250px;
+    background: radial-gradient(ellipse, rgba(96,165,250,0.1) 0%, transparent 70%);
+    bottom: 10%; right: 10%;
+    animation-delay: -3s; animation-duration: 20s;
+  }
+
+  @keyframes auroraDrift {
+    0%   { opacity: 0;    transform: translate(0, 0) scale(1); }
+    20%  { opacity: 1; }
+    50%  { opacity: 0.7;  transform: translate(40px, 30px) scale(1.08); }
+    80%  { opacity: 1; }
+    100% { opacity: 0;    transform: translate(0, 0) scale(1); }
+  }
+
+  /* make all content sit above canvas/aurora */
+  nav, section, .stats-row, .qa-section, footer, .cta-section { position: relative; z-index: 2; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+    background: rgba(5,8,16,0.75);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(96,165,250,0.1);
+    box-shadow: 0 1px 0 rgba(96,165,250,0.05);
+  }
+  .nav-brand {
+    font-family: var(--mono); font-size: 0.85rem; color: var(--accent2);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-brand span { color: var(--muted); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    font-size: 0.8rem; color: var(--muted2); text-decoration: none;
+    font-family: var(--mono); transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent2); }
+  .nav-cta {
+    background: var(--accent); color: #fff; border: none;
+    padding: 0.4rem 1rem; border-radius: 6px; font-size: 0.78rem;
+    font-family: var(--mono); cursor: pointer; transition: background 0.2s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--accent2); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+
+  /* fine dot grid */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 1;
+    background-image: radial-gradient(rgba(96,165,250,0.25) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  /* central blue spotlight */
+  .hero::after {
+    content: '';
+    position: absolute; z-index: 1;
+    width: 900px; height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(59,130,246,0.18) 0%,
+      rgba(99,102,241,0.08) 40%,
+      transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -52%);
+    pointer-events: none;
+    animation: heroGlow 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes heroGlow {
+    from { opacity: 0.7; transform: translate(-50%,-52%) scale(1);   }
+    to   { opacity: 1;   transform: translate(-50%,-52%) scale(1.06); }
+  }
+
+  .hero-inner { position: relative; z-index: 3; text-align: center; max-width: 760px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25);
+    color: var(--accent2); padding: 0.3rem 0.85rem; border-radius: 999px;
+    font-size: 0.75rem; font-family: var(--mono); margin-bottom: 1.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+  .badge-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700; line-height: 1.15;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero-title .hl { color: var(--accent2); }
+
+  .hero-sub {
+    margin-top: 1.2rem; font-size: 1.05rem; color: var(--muted2);
+    max-width: 560px; margin-left: auto; margin-right: auto;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  /* ── TERMINAL ── */
+  .terminal {
+    margin: 2.5rem auto 0;
+    max-width: 560px; width: 100%;
+    background: #080b0f; border: 1px solid var(--border2);
+    border-radius: 10px; overflow: hidden;
+    animation: fadeUp 0.7s 0.35s ease both;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .terminal-bar {
+    background: var(--card); padding: 0.6rem 1rem;
+    display: flex; align-items: center; gap: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ef4444; }
+  .dot-y { background: var(--yellow); }
+  .dot-g { background: var(--green); }
+  .term-title { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-left: 0.5rem; }
+  .terminal-body { padding: 1rem 1.25rem; min-height: 180px; }
+  .t-line {
+    font-family: var(--mono); font-size: 0.78rem; line-height: 1.8;
+    opacity: 0;
+  }
+  .t-line.show { animation: typeIn 0.3s ease forwards; }
+  .t-prompt { color: var(--green); }
+  .t-cmd { color: var(--text); }
+  .t-ok { color: var(--green); }
+  .t-info { color: var(--accent2); }
+  .t-warn { color: var(--yellow); }
+  .t-cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--accent2); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 1rem;
+  }
+  .section-sub { color: var(--muted2); max-width: 520px; font-size: 0.95rem; }
+
+  /* ── FREE OFFER BANNER ── */
+  .offer-banner {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(167,139,250,0.08));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 14px; padding: 2rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 4rem;
+    position: relative; overflow: hidden;
+  }
+  .offer-banner::before {
+    content: 'FREE';
+    position: absolute; right: -10px; top: -10px;
+    font-family: var(--mono); font-size: 5rem; font-weight: 700;
+    color: rgba(59,130,246,0.06); pointer-events: none;
+  }
+  .offer-text h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .offer-text p { color: var(--muted2); font-size: 0.9rem; max-width: 420px; }
+  .offer-badge {
+    background: var(--accent); color: #fff;
+    padding: 0.7rem 1.5rem; border-radius: 8px;
+    font-family: var(--mono); font-size: 0.8rem; font-weight: 600;
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* ── STACK MATCH ── */
+  .stack-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
+    margin-top: 2rem;
+  }
+  .stack-card {
+    background: linear-gradient(135deg, rgba(13,18,32,0.9), rgba(8,12,20,0.95));
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    border-radius: 10px; padding: 1.2rem 1.4rem;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    cursor: default;
+  }
+  .stack-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(59,130,246,0.12);
+  }
+  .stack-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .stack-name { font-family: var(--mono); font-size: 0.82rem; color: var(--accent2); font-weight: 600; }
+  .stack-desc { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+  .stack-match {
+    display: inline-block; margin-top: 0.5rem;
+    font-family: var(--mono); font-size: 0.68rem;
+    background: rgba(34,197,94,0.1); color: var(--green);
+    padding: 0.1rem 0.5rem; border-radius: 4px;
+  }
+
+  /* ── APPROACH TIMELINE ── */
+  .timeline { margin-top: 2.5rem; position: relative; }
+  .timeline::before {
+    content: ''; position: absolute; left: 20px; top: 0; bottom: 0;
+    width: 1px; background: var(--border2);
+  }
+  .tl-item {
+    display: flex; gap: 1.5rem; margin-bottom: 2rem;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+  .tl-node {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 600;
+    border: 2px solid var(--border2); background: var(--card); z-index: 1;
+    position: relative;
+  }
+  .tl-node.active { border-color: var(--accent); color: var(--accent2); background: rgba(59,130,246,0.1); }
+  .tl-content { padding-top: 0.5rem; }
+  .tl-content h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .tl-content p { font-size: 0.85rem; color: var(--muted2); }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .project-card {
+    background: linear-gradient(135deg, rgba(13,18,32,0.92), rgba(8,12,20,0.96));
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    border-radius: 12px; padding: 1.5rem;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .project-card.visible { opacity: 1; transform: translateY(0); }
+  .project-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 8px 30px rgba(59,130,246,0.1);
+  }
+  .project-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.8rem; }
+  .project-name { font-weight: 700; font-size: 1rem; }
+  .project-link {
+    font-family: var(--mono); font-size: 0.7rem; color: var(--accent2);
+    text-decoration: none; border: 1px solid var(--border2);
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+    transition: background 0.2s;
+  }
+  .project-link:hover { background: rgba(59,130,246,0.1); }
+  .project-desc { font-size: 0.83rem; color: var(--muted2); margin-bottom: 1rem; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    font-family: var(--mono); font-size: 0.68rem;
+    padding: 0.2rem 0.55rem; border-radius: 4px;
+    background: rgba(255,255,255,0.04); color: var(--muted2);
+    border: 1px solid var(--border);
+  }
+  .tag.hl { background: rgba(59,130,246,0.1); color: var(--accent2); border-color: rgba(59,130,246,0.2); }
+
+  /* ── WHY ME ── */
+  .why-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem;
+    margin-top: 2rem;
+  }
+  .why-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.4rem;
+    transition: border-color 0.25s;
+  }
+  .why-card:hover { border-color: var(--border2); }
+  .why-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
+  .why-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .why-card p { font-size: 0.8rem; color: var(--muted2); }
+
+  /* ── QA CHECKLIST ── */
+  .qa-section {
+    background: rgba(8,12,20,0.7);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(96,165,250,0.1);
+    border-bottom: 1px solid rgba(96,165,250,0.1);
+  }
+  .qa-inner { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; }
+  .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2.5rem; }
+  .qa-list { list-style: none; }
+  .qa-list li {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .qa-list li:last-child { border-bottom: none; }
+  .qa-check { color: var(--green); font-size: 0.9rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .qa-cross { color: #ef4444; font-size: 0.9rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* ── CTA ── */
+  .cta-section {
+    text-align: center; padding: 6rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .cta-inner { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; }
+  .cta-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1rem; }
+  .cta-sub { color: var(--muted2); margin-bottom: 2rem; font-size: 0.95rem; }
+  .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    padding: 0.85rem 2rem; border-radius: 8px;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    padding: 0.85rem 2rem; border-radius: 8px;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none;
+    border: 1px solid var(--border2); transition: border-color 0.2s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-secondary:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+    padding: 2.5rem 2rem;
+    border-top: 1px solid rgba(96,165,250,0.1);
+    border-bottom: 1px solid rgba(96,165,250,0.1);
+    background: rgba(8,12,20,0.7);
+    backdrop-filter: blur(8px);
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: var(--mono); font-size: 1.8rem; font-weight: 700; color: var(--accent2); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes typeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .nav-links { display: none; }
+    .qa-grid { grid-template-columns: 1fr; }
+    .offer-banner { flex-direction: column; }
+    .stats-row { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ANIMATED BG CANVAS (particles + lines) -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- AURORA GLOW BANDS -->
+<div class="aurora">
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+  <div class="aurora-band"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span>//</span> hassan.karim
+  </div>
+  <div class="nav-links">
+    <a href="#offer">Free Audit</a>
+    <a href="#stack">Stack</a>
+    <a href="#approach">Approach</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a class="nav-cta" href="#contact">Let's Talk →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Available for 3–6 Month Contract · Next.js + Supabase Specialist
+    </div>
+    <h1 class="hero-title">
+      Your production platform,<br/>
+      <span class="hl">safer with every commit.</span>
+    </h1>
+    <p class="hero-sub">
+      Mid-level full-stack developer with a QA-first mindset. I follow your patterns, test before I ship, and never touch auth or payments without review.
+    </p>
+
+    <!-- TERMINAL -->
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="term-title">hassan@macbook — feature/new-ticket</span>
+      </div>
+      <div class="terminal-body" id="termBody">
+        <!-- lines injected by JS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row reveal">
+  <div class="stat"><div class="stat-num">23+</div><div class="stat-label">Production Projects</div></div>
+  <div class="stat"><div class="stat-num">$76K+</div><div class="stat-label">Upwork Earnings</div></div>
+  <div class="stat"><div class="stat-num">5★</div><div class="stat-label">Avg. Client Rating</div></div>
+  <div class="stat"><div class="stat-num">Next.js</div><div class="stat-label">Primary Stack</div></div>
+</div>
+
+<!-- FREE OFFER -->
+<section id="offer">
+  <div class="offer-banner reveal">
+    <div class="offer-text">
+      <h3>🎁 Free Codebase Audit — Before We Start</h3>
+      <p>I'll review your Next.js + Supabase setup, flag any unstable patterns, and give you a written summary of what's safe to touch and what needs care. No charge. No commitment.</p>
+    </div>
+    <div class="offer-badge">Claim Free Audit →</div>
+  </div>
+</section>
+
+<!-- STACK MATCH -->
+<section id="stack">
+  <div class="section-label reveal">Stack Alignment</div>
+  <h2 class="section-title reveal">Your stack is my daily driver.</h2>
+  <p class="section-sub reveal">Every technology in your job post is one I've shipped in production — not just tutorials.</p>
+
+  <div class="stack-grid">
+    <div class="stack-card reveal">
+      <div class="stack-icon">⚛️</div>
+      <div class="stack-name">Next.js + React</div>
+      <div class="stack-desc">App router, SSR, API routes, server actions</div>
+      <span class="stack-match">✓ Required match</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">🟦</div>
+      <div class="stack-name">TypeScript</div>
+      <div class="stack-desc">Strict typing, interfaces, generics across full-stack</div>
+      <span class="stack-match">✓ Required match</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">🗄️</div>
+      <div class="stack-name">Supabase / PostgreSQL</div>
+      <div class="stack-desc">RLS, auth flows, edge functions, migrations</div>
+      <span class="stack-match">✓ Required match</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">🎨</div>
+      <div class="stack-name">Tailwind + shadcn</div>
+      <div class="stack-desc">Utility-first CSS, Radix UI component patterns</div>
+      <span class="stack-match">✓ Required match</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">💳</div>
+      <div class="stack-name">Stripe</div>
+      <div class="stack-desc">Checkout, webhooks, subscriptions (Anchor AI)</div>
+      <span class="stack-match">✓ Nice-to-have</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">🤖</div>
+      <div class="stack-name">OpenAI Integration</div>
+      <div class="stack-desc">AI-powered features, prompt engineering (Anchor AI)</div>
+      <span class="stack-match">✓ Nice-to-have</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">🧪</div>
+      <div class="stack-name">Vitest / Testing</div>
+      <div class="stack-desc">Unit tests, regression checks before every PR</div>
+      <span class="stack-match">✓ Required match</span>
+    </div>
+    <div class="stack-card reveal">
+      <div class="stack-icon">🔀</div>
+      <div class="stack-name">Git Workflow</div>
+      <div class="stack-desc">Branches, PRs, code review, merge conflict resolution</div>
+      <span class="stack-match">✓ Required match</span>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section id="approach">
+  <div class="section-label reveal">My Approach</div>
+  <h2 class="section-title reveal">Careful, scoped, tested — every time.</h2>
+  <p class="section-sub reveal">I don't guess my way through an unfamiliar codebase. Here's exactly how I work on an existing production platform.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-node active">01</div>
+      <div class="tl-content">
+        <h4>Read Before Touching</h4>
+        <p>First thing I do is read through existing patterns, folder structure, and naming conventions. I never assume — I mirror what's already there.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node active">02</div>
+      <div class="tl-content">
+        <h4>Ask Early, Not Late</h4>
+        <p>If something looks ambiguous — especially around auth, migrations, or payments — I ask before I start, not after I've made changes you'll have to undo.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node active">03</div>
+      <div class="tl-content">
+        <h4>Build the Scoped Ticket</h4>
+        <p>I work within the bounds of the ticket. No refactoring adjacent code "while I'm in there." No structural changes without explicit approval.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node active">04</div>
+      <div class="tl-content">
+        <h4>QA Before Handoff</h4>
+        <p>Desktop and mobile checks, edge cases, regression on related flows. I attach screenshots or a short Loom when it helps explain the change.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node active">05</div>
+      <div class="tl-content">
+        <h4>Clean PR with Notes</h4>
+        <p>Every PR includes: what changed, how it was tested, and what risks remain (if any). You never wonder what I did or why.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QA SECTION -->
+<div class="qa-section">
+  <div class="qa-inner">
+    <div class="section-label reveal">QA Standards</div>
+    <h2 class="section-title reveal">What I do — and what I never do.</h2>
+    <div class="qa-grid">
+      <div>
+        <h4 style="margin-bottom:1rem; color: var(--green); font-family: var(--mono); font-size:0.8rem;">✓ ALWAYS</h4>
+        <ul class="qa-list">
+          <li class="reveal"><span class="qa-check">✓</span>Test on desktop + mobile before any PR</li>
+          <li class="reveal"><span class="qa-check">✓</span>Write or update Vitest tests with each ticket</li>
+          <li class="reveal"><span class="qa-check">✓</span>Include QA checklist in every pull request</li>
+          <li class="reveal"><span class="qa-check">✓</span>Follow existing architecture patterns exactly</li>
+          <li class="reveal"><span class="qa-check">✓</span>Ask before touching auth, payments, or migrations</li>
+          <li class="reveal"><span class="qa-check">✓</span>Flag edge cases and risks in PR notes</li>
+          <li class="reveal"><span class="qa-check">✓</span>Communicate blockers early, not after delay</li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="margin-bottom:1rem; color: #ef4444; font-family: var(--mono); font-size:0.8rem;">✗ NEVER</h4>
+        <ul class="qa-list">
+          <li class="reveal"><span class="qa-cross">✗</span>Rewrite code that isn't broken</li>
+          <li class="reveal"><span class="qa-cross">✗</span>Ship without testing edge cases first</li>
+          <li class="reveal"><span class="qa-cross">✗</span>Touch database migrations without review</li>
+          <li class="reveal"><span class="qa-cross">✗</span>Change auth flows unilaterally</li>
+          <li class="reveal"><span class="qa-cross">✗</span>Over-engineer a simple feature</li>
+          <li class="reveal"><span class="qa-cross">✗</span>Go silent when something is unclear</li>
+          <li class="reveal"><span class="qa-cross">✗</span>Pretend I know something I don't</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section id="work">
+  <div class="section-label reveal">Relevant Work</div>
+  <h2 class="section-title reveal">Production platforms. Similar problems.</h2>
+  <p class="section-sub reveal">These aren't tutorial projects — each one is a live platform with real users, Stripe, auth flows, and everything in between.</p>
+
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-name">Point.me</div>
+        <a class="project-link" href="https://www.point.me/" target="_blank">↗ Live</a>
+      </div>
+      <p class="project-desc">Travel rewards platform. Built with Next.js, Stripe payments, NextAuth.js for auth, and Tailwind CSS. Shipped features under existing architecture without rewrites.</p>
+      <div class="project-tags">
+        <span class="tag hl">Next.js</span>
+        <span class="tag hl">Stripe</span>
+        <span class="tag hl">Auth</span>
+        <span class="tag">Tailwind</span>
+        <span class="tag">PWA</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-name">Anchor AI</div>
+        <a class="project-link" href="https://www.anchor.ai/" target="_blank">↗ Live</a>
+      </div>
+      <p class="project-desc">AI project manager with OpenAI integration, Firebase real-time data, and Stripe subscriptions. Full-stack React + Node.js with PWA capability.</p>
+      <div class="project-tags">
+        <span class="tag hl">OpenAI</span>
+        <span class="tag hl">Stripe</span>
+        <span class="tag hl">Firebase</span>
+        <span class="tag">React</span>
+        <span class="tag">Node.js</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-name">Memento Payments</div>
+        <a class="project-link" href="https://mementopayments.com/" target="_blank">↗ Live</a>
+      </div>
+      <p class="project-desc">Next.js platform with Webpack optimization, Contentful CMS, Cloudflare delivery, and Heroku hosting. Worked within strict existing codebase patterns.</p>
+      <div class="project-tags">
+        <span class="tag hl">Next.js</span>
+        <span class="tag hl">Payments</span>
+        <span class="tag">Contentful</span>
+        <span class="tag">Webpack</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-name">PayNearMe</div>
+        <a class="project-link" href="#" target="_blank">↗ Portal</a>
+      </div>
+      <p class="project-desc">Senior Full-Stack role. Node.js + Express backend, Next.js/React frontend, MongoDB, SendGrid + Twilio APIs. High-traffic platform with strict security requirements.</p>
+      <div class="project-tags">
+        <span class="tag hl">Node.js</span>
+        <span class="tag hl">Next.js</span>
+        <span class="tag">MongoDB</span>
+        <span class="tag">SendGrid</span>
+        <span class="tag">Security</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-name">Peerspace</div>
+        <a class="project-link" href="https://www.peerspace.com/" target="_blank">↗ Live</a>
+      </div>
+      <p class="project-desc">Enhanced frontend with Next.js and React. Integrated Algolia Search for advanced filtering, Stripe for secure bookings. Improved landing and detail pages.</p>
+      <div class="project-tags">
+        <span class="tag hl">Next.js</span>
+        <span class="tag hl">Stripe</span>
+        <span class="tag">Algolia</span>
+        <span class="tag">React</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-name">Hipcamp</div>
+        <a class="project-link" href="https://www.hipcamp.com/" target="_blank">↗ Live</a>
+      </div>
+      <p class="project-desc">Outdoor accommodation platform. Built host listing and booking management with Node.js, Express, Redux-saga. Integrated Zendesk, Twilio, SendGrid, Google Maps.</p>
+      <div class="project-tags">
+        <span class="tag hl">Node.js</span>
+        <span class="tag">Redux-saga</span>
+        <span class="tag">Email API</span>
+        <span class="tag">Maps</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; margin-top:2rem;">
+    <a href="https://hassankhan32.vercel.app/" target="_blank" class="btn-secondary reveal">View Full Portfolio →</a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-inner">
+    <div class="section-label" style="justify-content:center; display:block; text-align:center;">Ready to Start</div>
+    <h2 class="cta-title">Let's look at your codebase together.</h2>
+    <p class="cta-sub">Free audit first. No commitment. If it's a fit, we move fast.</p>
+    <div class="cta-buttons">
+      <a class="btn-primary" href="https://hassankhan32.vercel.app/" target="_blank">🌐 View Portfolio</a>
+      <a class="btn-secondary" href="https://github.com/hasankhn1" target="_blank">⬡ GitHub</a>
+    </div>
+    <p style="margin-top:2rem; font-family: var(--mono); font-size:0.75rem; color:var(--muted);">
+      Quick question: Is your Supabase auth using Row Level Security, or is permissions logic handled at the API layer?
+    </p>
+  </div>
+</section>
+
+<footer>
+  Built by Hassan Karim · <a href="https://hassankhan32.vercel.app/">hassankhan32.vercel.app</a> · <a href="https://github.com/hasankhn1">github.com/hasankhn1</a>
+</footer>
+
+<script>
+  // ── TERMINAL ANIMATION ──
+  const lines = [
+    { cls: 't-prompt', text: '$ git checkout -b feature/dashboard-filter' },
+    { cls: 't-ok',     text: 'Switched to new branch \'feature/dashboard-filter\'' },
+    { cls: 't-prompt', text: '$ npm run test -- --watch=false' },
+    { cls: 't-ok',     text: '✓ 48 tests passed · 0 skipped · 0 failed' },
+    { cls: 't-prompt', text: '$ git push origin feature/dashboard-filter' },
+    { cls: 't-info',   text: '→ PR opened with QA checklist ✓ desktop ✓ mobile ✓ edge cases' },
+    { cls: 't-warn',   text: '⚠ Note: Left auth middleware untouched — needs senior review first' },
+  ];
+
+  const body = document.getElementById('termBody');
+  let i = 0;
+
+  function nextLine() {
+    if (i < lines.length) {
+      const div = document.createElement('div');
+      div.className = 't-line ' + lines[i].cls;
+      div.textContent = lines[i].text;
+      body.appendChild(div);
+      requestAnimationFrame(() => div.classList.add('show'));
+      i++;
+      setTimeout(nextLine, 650);
+    } else {
+      const cur = document.createElement('div');
+      cur.className = 't-line';
+      cur.innerHTML = '<span class="t-prompt">$ </span><span class="t-cursor"></span>';
+      body.appendChild(cur);
+      requestAnimationFrame(() => cur.classList.add('show'));
+    }
+  }
+
+  setTimeout(nextLine, 1200);
+
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .tl-item, .project-card').forEach(el => observer.observe(el));
+
+  // ── STAGGER PROJECT CARDS ──
+  document.querySelectorAll('.project-card').forEach((card, idx) => {
+    card.style.transitionDelay = (idx * 0.08) + 's';
+  });
+
+  // ── STAGGER TIMELINE ITEMS ──
+  document.querySelectorAll('.tl-item').forEach((item, idx) => {
+    item.style.transitionDelay = (idx * 0.1) + 's';
+  });
+
+  // ── CANVAS PARTICLE NETWORK ──
+  (function() {
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    const COUNT = 70;
+    const MAX_DIST = 130;
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x  = rand(0, W);
+        this.y  = rand(0, H);
+        this.vx = rand(-0.18, 0.18);
+        this.vy = rand(-0.18, 0.18);
+        this.r  = rand(1, 2.2);
+        this.alpha = rand(0.25, 0.6);
+        // blue/purple/teal palette
+        const hues = [210, 220, 240, 260, 270, 190];
+        this.hue = hues[Math.floor(Math.random() * hues.length)];
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < -10 || this.x > W + 10 || this.y < -10 || this.y > H + 10) this.reset();
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${this.hue}, 80%, 65%, ${this.alpha})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+    function drawLines() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const d  = Math.sqrt(dx * dx + dy * dy);
+          if (d < MAX_DIST) {
+            const alpha = (1 - d / MAX_DIST) * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(96,165,250,${alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => { p.update(); p.draw(); });
+      drawLines();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  // ── FLOATING CODE SNIPPETS ──
+  (function() {
+    const snippets = [
+      'const data = await supabase.from(\'users\')',
+      'export default async function handler(req)',
+      'import { useState, useEffect } from \'react\'',
+      'git commit -m "feat: add dashboard filter"',
+      'SELECT * FROM orders WHERE status = \'pending\'',
+      'const { data, error } = await signIn()',
+      'npx vitest run --coverage',
+      'stripe.webhooks.constructEvent(payload)',
+      'type Props = { userId: string; role: Role }',
+      'await supabase.rpc(\'increment_views\')',
+      'git push origin feature/payment-webhook',
+    ];
+
+    const container = document.body;
+
+    snippets.forEach((text, i) => {
+      const el = document.createElement('div');
+      el.className = 'float-code';
+      el.textContent = text;
+      Object.assign(el.style, {
+        position: 'fixed',
+        fontFamily: "'JetBrains Mono', monospace",
+        fontSize: '0.65rem',
+        color: 'rgba(96,165,250,0.13)',
+        whiteSpace: 'nowrap',
+        pointerEvents: 'none',
+        zIndex: '1',
+        left: Math.random() * 90 + '%',
+        top: (Math.random() * 120 - 10) + '%',
+        transform: `rotate(${(Math.random() - 0.5) * 6}deg)`,
+        animation: `floatCode ${18 + Math.random() * 14}s ${i * -2.5}s linear infinite`,
+        userSelect: 'none',
+      });
+      container.appendChild(el);
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes floatCode {
+        0%   { transform: translateY(0px) rotate(var(--r, 0deg));   opacity: 0; }
+        10%  { opacity: 1; }
+        90%  { opacity: 0.8; }
+        100% { transform: translateY(-120vh) rotate(var(--r, 0deg)); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    document.querySelectorAll('.float-code').forEach(el => {
+      const r = (Math.random() - 0.5) * 6 + 'deg';
+      el.style.setProperty('--r', r);
+    });
+  })();
+</script>
+</body>
+</html>
